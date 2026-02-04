@@ -15,8 +15,11 @@ impl Target {
         let url = Url::parse(&url)
             .or_else(|_| Url::parse(&format!("http://{}", url)))?;
         
-        let http_client = HttpClient::new_with_user_agent(config.user_agent.clone())?
-            .with_base_url(url.clone());
+        let http_client = HttpClient::with_options(
+            config.user_agent.clone(),
+            !config.verify_ssl,
+        )?
+        .with_base_url(url.clone());
         
         Ok(Self {
             url,

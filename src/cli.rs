@@ -64,4 +64,8 @@ pub struct Args {
     /// Maximum threads for enumeration
     #[arg(long = "max-threads", default_value = "5")]
     pub max_threads: usize,
+
+    /// Verify SSL certificates (default: do not verify, for IP/self-signed targets)
+    #[arg(long = "verify-ssl")]
+    pub verify_ssl: bool,
 }

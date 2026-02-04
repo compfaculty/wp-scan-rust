@@ -20,22 +20,38 @@ pub struct HttpClient {
 
 impl HttpClient {
     pub fn new() -> Result<Self> {
-        Self::new_with_user_agent(None)
+        Self::with_options(None, false)
     }
-    
+
+    #[allow(dead_code)]
     pub fn new_with_user_agent(user_agent: Option<String>) -> Result<Self> {
-        Self::with_timeouts_and_user_agent(DEFAULT_TIMEOUT, DEFAULT_CONNECT_TIMEOUT, user_agent)
+        Self::with_options(user_agent, false)
     }
-    
+
+    /// Builds an HTTP client with optional custom user agent and TLS verification behavior.
+    /// When `accept_invalid_certs` is true, certificate verification (e.g. hostname/IP mismatch, self-signed) is disabled.
+    pub fn with_options(
+        user_agent: Option<String>,
+        accept_invalid_certs: bool,
+    ) -> Result<Self> {
+        Self::with_timeouts_and_options(
+            DEFAULT_TIMEOUT,
+            DEFAULT_CONNECT_TIMEOUT,
+            user_agent,
+            accept_invalid_certs,
+        )
+    }
+
     #[allow(dead_code)]
     pub fn with_timeouts(timeout: Duration, connect_timeout: Duration) -> Result<Self> {
-        Self::with_timeouts_and_user_agent(timeout, connect_timeout, None)
+        Self::with_timeouts_and_options(timeout, connect_timeout, None, false)
     }
-    
-    fn with_timeouts_and_user_agent(
+
+    fn with_timeouts_and_options(
         timeout: Duration,
         connect_timeout: Duration,
         user_agent: Option<String>,
+        accept_invalid_certs: bool,
     ) -> Result<Self> {
         let ua = user_agent.as_deref().unwrap_or(DEFAULT_USER_AGENT);
         let client = ClientBuilder::new()
@@ -45,8 +61,9 @@ impl HttpClient {
             .brotli(true)
             .cookie_store(true)
             .user_agent(ua)
+            .danger_accept_invalid_certs(accept_invalid_certs)
             .build()?;
-        
+
         Ok(Self {
             client,
             base_url: None,
@@ -63,27 +80,15 @@ impl HttpClient {
     
     #[allow(dead_code)]
     pub fn with_user_agent(self, user_agent: String) -> Result<Self> {
-        // Rebuild client with new user agent since reqwest Client doesn't allow changing after creation
         let base_url = self.base_url.clone();
-        let timeout = self.timeout;
-        let connect_timeout = self.connect_timeout;
-        
-        let client = ClientBuilder::new()
-            .timeout(timeout)
-            .connect_timeout(connect_timeout)
-            .gzip(true)
-            .brotli(true)
-            .cookie_store(true)
-            .user_agent(&user_agent)
-            .build()?;
-        
-        Ok(Self {
-            client,
-            base_url,
-            user_agent,
-            timeout,
-            connect_timeout,
-        })
+        let mut new_self = Self::with_timeouts_and_options(
+            self.timeout,
+            self.connect_timeout,
+            Some(user_agent.clone()),
+            false,
+        )?;
+        new_self.base_url = base_url;
+        Ok(new_self)
     }
     
     pub fn get(&self, url: &str) -> RequestBuilder {

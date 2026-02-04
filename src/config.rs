@@ -16,6 +16,7 @@ pub struct Config {
     pub timeout: u64,
     pub force: bool,
     pub max_threads: usize,
+    pub verify_ssl: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -80,6 +81,8 @@ struct ConfigOptions {
     force: Option<bool>,
     #[serde(rename = "max_threads")]
     max_threads: Option<usize>,
+    #[serde(rename = "verify_ssl")]
+    verify_ssl: Option<bool>,
 }
 
 impl Config {
@@ -142,7 +145,8 @@ impl Config {
         config.timeout = args.timeout;
         config.force = args.force;
         config.max_threads = args.max_threads;
-        
+        config.verify_ssl = args.verify_ssl;
+
         // Load API token from environment if not set
         if config.api_token.is_none() {
             if let Ok(token) = std::env::var("WPSCAN_API_TOKEN") {
@@ -193,8 +197,11 @@ impl Config {
             if let Some(max_threads) = opts.max_threads {
                 self.max_threads = max_threads;
             }
+            if let Some(verify_ssl) = opts.verify_ssl {
+                self.verify_ssl = verify_ssl;
+            }
         }
-        
+
         Ok(())
     }
 }
@@ -212,6 +219,7 @@ impl Default for Config {
             timeout: 30,
             force: false,
             max_threads: 5,
+            verify_ssl: false,
         }
     }
 }
