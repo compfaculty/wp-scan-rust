@@ -10,3 +10,5 @@ pub mod models;
 pub mod scanner;
 
 pub use error::{Result, WpscanError};
+pub use scanner::target::Target;
+pub use scanner::Scanner;
