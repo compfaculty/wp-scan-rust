@@ -3,6 +3,7 @@ use crate::controllers;
 use crate::db::updater::DbUpdater;
 use crate::error::{Result, WpscanError};
 use crate::scanner::target::Target;
+use serde::Serialize;
 
 pub struct Scanner {
     target: Target,
@@ -10,12 +11,22 @@ pub struct Scanner {
     results: ScanResults,
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone, Serialize)]
 pub struct ScanResults {
     pub wp_version: Option<crate::models::WpVersion>,
     pub plugins: Vec<crate::models::Plugin>,
     pub themes: Vec<crate::models::Theme>,
     pub users: Vec<crate::models::User>,
+}
+
+impl ScanResults {
+    /// True if at least one finding: WP version, plugins, themes, or users.
+    pub fn has_useful_data(&self) -> bool {
+        self.wp_version.is_some()
+            || !self.plugins.is_empty()
+            || !self.themes.is_empty()
+            || !self.users.is_empty()
+    }
 }
 
 impl Scanner {
@@ -30,22 +41,40 @@ impl Scanner {
     }
     
     pub async fn run(&mut self) -> Result<()> {
+        self.run_inner(true).await
+    }
+
+    /// Like run() but does not print results to stdout. Use for batch/targets-file mode.
+    pub async fn run_quiet(&mut self) -> Result<()> {
+        self.run_inner(false).await
+    }
+
+    async fn run_inner(&mut self, output_stdout: bool) -> Result<()> {
         // Update database if needed
         if self.should_update_db() {
             let updater = DbUpdater::new()?;
             updater.update().await?;
         }
-        
+
         // Validate target
         self.validate_target().await?;
-        
+
         // Run controllers
         self.run_controllers().await?;
-        
-        // Output results
-        self.output_results()?;
-        
+
+        if output_stdout {
+            self.output_results()?;
+        }
+
         Ok(())
+    }
+
+    pub fn results(&self) -> &ScanResults {
+        &self.results
+    }
+
+    pub fn target_url(&self) -> &str {
+        self.target.url.as_str()
     }
     
     fn should_update_db(&self) -> bool {
