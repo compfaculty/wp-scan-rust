@@ -1,4 +1,5 @@
 use crate::error::Result;
+use crate::finders::base::check_paths_for_slug;
 use crate::models::Plugin;
 use crate::scanner::target::Target;
 
@@ -13,18 +14,12 @@ pub async fn find_aggressive(target: &Target, plugin_slugs: &[String]) -> Result
             format!("wp-content/plugins/{}/readme.txt", slug),
         ];
         
-        for path in plugin_paths {
-            let url = target.url(&path);
-            let response = target.http_client.fetch_head(&url.to_string()).await?;
-            
-            if response.is_success() || response.status == 403 {
-                plugins.push(Plugin::new(
-                    slug.clone(),
-                    url.to_string(),
-                    "Aggressive Detection".to_string(),
-                ));
-                break; // Found this plugin, move to next
-            }
+        if let Ok(Some((found_slug, url))) = check_paths_for_slug(target, slug, &plugin_paths).await {
+            plugins.push(Plugin::new(
+                found_slug,
+                url,
+                "Aggressive Detection".to_string(),
+            ));
         }
     }
     

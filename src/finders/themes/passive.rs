@@ -1,33 +1,27 @@
 use crate::error::Result;
+use crate::finders::base::extract_slugs_from_content;
+use crate::finders::regex_patterns::THEME_PATH_PATTERN;
 use crate::models::Theme;
 use crate::scanner::target::Target;
-use regex::Regex;
 
 pub async fn find_passive(target: &Target) -> Result<Vec<Theme>> {
-    let mut themes = Vec::new();
-    
     // Fetch homepage
     let response = target.http_client.fetch(&target.url.to_string()).await?;
     
-    // Look for theme URLs in page content
-    // Pattern: /wp-content/themes/THEME_NAME/
-    let theme_regex = Regex::new(r#"/wp-content/themes/([^/"']+)/"#).unwrap();
+    // Extract theme slugs from content
+    let found_slugs = extract_slugs_from_content(&response.body, &THEME_PATH_PATTERN);
     
-    let mut found_slugs = std::collections::HashSet::new();
-    
-    for captures in theme_regex.captures_iter(&response.body) {
-        if let Some(slug_match) = captures.get(1) {
-            let slug = slug_match.as_str().to_string();
-            if !found_slugs.contains(&slug) {
-                found_slugs.insert(slug.clone());
-                themes.push(Theme::new(
-                    slug,
-                    format!("{}/wp-content/themes/", target.url),
-                    "Passive Detection".to_string(),
-                ));
-            }
-        }
-    }
+    // Convert to Theme models
+    let themes: Vec<Theme> = found_slugs
+        .into_iter()
+        .map(|slug| {
+            Theme::new(
+                slug,
+                format!("{}/wp-content/themes/", target.url),
+                "Passive Detection".to_string(),
+            )
+        })
+        .collect();
     
     Ok(themes)
 }

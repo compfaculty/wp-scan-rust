@@ -4,7 +4,7 @@ use reqwest::{Client, ClientBuilder, Method, RequestBuilder};
 use std::time::Duration;
 use url::Url;
 
-const DEFAULT_USER_AGENT: &str = "WPScan v0.1.0 (https://wpscan.com/wordpress-security-scanner)";
+const DEFAULT_USER_AGENT: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36";
 const DEFAULT_TIMEOUT: Duration = Duration::from_secs(30);
 const DEFAULT_CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 
@@ -13,27 +13,44 @@ pub struct HttpClient {
     client: Client,
     base_url: Option<Url>,
     user_agent: String,
+    timeout: Duration,
+    connect_timeout: Duration,
 }
 
 impl HttpClient {
     pub fn new() -> Result<Self> {
-        Self::with_timeouts(DEFAULT_TIMEOUT, DEFAULT_CONNECT_TIMEOUT)
+        Self::new_with_user_agent(None)
+    }
+    
+    pub fn new_with_user_agent(user_agent: Option<String>) -> Result<Self> {
+        Self::with_timeouts_and_user_agent(DEFAULT_TIMEOUT, DEFAULT_CONNECT_TIMEOUT, user_agent)
     }
     
     pub fn with_timeouts(timeout: Duration, connect_timeout: Duration) -> Result<Self> {
+        Self::with_timeouts_and_user_agent(timeout, connect_timeout, None)
+    }
+    
+    fn with_timeouts_and_user_agent(
+        timeout: Duration,
+        connect_timeout: Duration,
+        user_agent: Option<String>,
+    ) -> Result<Self> {
+        let ua = user_agent.as_deref().unwrap_or(DEFAULT_USER_AGENT);
         let client = ClientBuilder::new()
             .timeout(timeout)
             .connect_timeout(connect_timeout)
             .gzip(true)
             .brotli(true)
             .cookie_store(true)
-            .user_agent(DEFAULT_USER_AGENT)
+            .user_agent(ua)
             .build()?;
         
         Ok(Self {
             client,
             base_url: None,
-            user_agent: DEFAULT_USER_AGENT.to_string(),
+            user_agent: ua.to_string(),
+            timeout,
+            connect_timeout,
         })
     }
     
@@ -42,11 +59,28 @@ impl HttpClient {
         self
     }
     
-    pub fn with_user_agent(mut self, user_agent: String) -> Self {
-        self.user_agent = user_agent;
-        // Note: reqwest Client doesn't allow changing user agent after creation
-        // User agent is set at client creation time
-        self
+    pub fn with_user_agent(self, user_agent: String) -> Result<Self> {
+        // Rebuild client with new user agent since reqwest Client doesn't allow changing after creation
+        let base_url = self.base_url.clone();
+        let timeout = self.timeout;
+        let connect_timeout = self.connect_timeout;
+        
+        let client = ClientBuilder::new()
+            .timeout(timeout)
+            .connect_timeout(connect_timeout)
+            .gzip(true)
+            .brotli(true)
+            .cookie_store(true)
+            .user_agent(&user_agent)
+            .build()?;
+        
+        Ok(Self {
+            client,
+            base_url,
+            user_agent,
+            timeout,
+            connect_timeout,
+        })
     }
     
     pub fn get(&self, url: &str) -> RequestBuilder {
@@ -65,21 +99,22 @@ impl HttpClient {
     }
     
     fn resolve_url(&self, url: &str) -> Url {
+        // Try parsing as absolute URL first
         if let Ok(parsed) = Url::parse(url) {
             return parsed;
         }
         
+        // If absolute parse fails, try joining with base URL
         if let Some(ref base) = self.base_url {
             if let Ok(joined) = base.join(url) {
                 return joined;
             }
         }
         
-        // Fallback: try parsing as absolute URL
-        Url::parse(url).unwrap_or_else(|_| {
-            // Last resort: create a dummy URL
-            Url::parse("http://localhost/").unwrap()
-        })
+        // If all else fails, create a dummy URL as fallback
+        // Note: This should rarely happen as URLs should be validated earlier
+        // In production, consider logging a warning here
+        Url::parse("http://localhost/").expect("Failed to create fallback URL")
     }
     
     pub async fn fetch(&self, url: &str) -> Result<Response> {

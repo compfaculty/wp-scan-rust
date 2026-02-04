@@ -20,7 +20,7 @@ pub struct ScanResults {
 
 impl Scanner {
     pub async fn new(url: String, config: Config) -> Result<Self> {
-        let target = Target::new(url)?;
+        let target = Target::new(url, &config)?;
         
         Ok(Self {
             target,

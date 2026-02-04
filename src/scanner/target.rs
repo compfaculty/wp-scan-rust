@@ -1,3 +1,4 @@
+use crate::config::Config;
 use crate::error::Result;
 use crate::http::HttpClient;
 use url::Url;
@@ -10,11 +11,11 @@ pub struct Target {
 }
 
 impl Target {
-    pub fn new(url: String) -> Result<Self> {
+    pub fn new(url: String, config: &Config) -> Result<Self> {
         let url = Url::parse(&url)
             .or_else(|_| Url::parse(&format!("http://{}", url)))?;
         
-        let http_client = HttpClient::new()?
+        let http_client = HttpClient::new_with_user_agent(config.user_agent.clone())?
             .with_base_url(url.clone());
         
         Ok(Self {

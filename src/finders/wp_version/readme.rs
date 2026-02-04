@@ -1,7 +1,7 @@
 use crate::error::Result;
+use crate::finders::regex_patterns::README_VERSION_PATTERN;
 use crate::models::WpVersion;
 use crate::scanner::target::Target;
-use regex::Regex;
 
 pub struct ReadmeFinder {
     target: Target,
@@ -17,9 +17,7 @@ impl ReadmeFinder {
         let response = self.target.http_client.fetch(&readme_url).await?;
         
         // Look for "Version X.X.X" in h1#logo
-        let version_regex = Regex::new(r"(?i)version\s+([\d.]+)").unwrap();
-        
-        if let Some(captures) = version_regex.captures(&response.body) {
+        if let Some(captures) = README_VERSION_PATTERN.captures(&response.body) {
             if let Some(version) = captures.get(1) {
                 let version_str = version.as_str().to_string();
                 

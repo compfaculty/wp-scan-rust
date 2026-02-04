@@ -1,4 +1,5 @@
 use crate::error::Result;
+use crate::finders::base::check_paths_for_slug;
 use crate::models::Theme;
 use crate::scanner::target::Target;
 
@@ -13,18 +14,12 @@ pub async fn find_aggressive(target: &Target, theme_slugs: &[String]) -> Result<
             format!("wp-content/themes/{}/index.php", slug),
         ];
         
-        for path in theme_paths {
-            let url = target.url(&path);
-            let response = target.http_client.fetch_head(&url.to_string()).await?;
-            
-            if response.is_success() || response.status == 403 {
-                themes.push(Theme::new(
-                    slug.clone(),
-                    url.to_string(),
-                    "Aggressive Detection".to_string(),
-                ));
-                break; // Found this theme, move to next
-            }
+        if let Ok(Some((found_slug, url))) = check_paths_for_slug(target, slug, &theme_paths).await {
+            themes.push(Theme::new(
+                found_slug,
+                url,
+                "Aggressive Detection".to_string(),
+            ));
         }
     }
     
