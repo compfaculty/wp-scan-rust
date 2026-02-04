@@ -9,6 +9,7 @@ const DEFAULT_TIMEOUT: Duration = Duration::from_secs(30);
 const DEFAULT_CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 
 #[derive(Clone)]
+#[allow(dead_code)]
 pub struct HttpClient {
     client: Client,
     base_url: Option<Url>,
@@ -26,6 +27,7 @@ impl HttpClient {
         Self::with_timeouts_and_user_agent(DEFAULT_TIMEOUT, DEFAULT_CONNECT_TIMEOUT, user_agent)
     }
     
+    #[allow(dead_code)]
     pub fn with_timeouts(timeout: Duration, connect_timeout: Duration) -> Result<Self> {
         Self::with_timeouts_and_user_agent(timeout, connect_timeout, None)
     }
@@ -59,6 +61,7 @@ impl HttpClient {
         self
     }
     
+    #[allow(dead_code)]
     pub fn with_user_agent(self, user_agent: String) -> Result<Self> {
         // Rebuild client with new user agent since reqwest Client doesn't allow changing after creation
         let base_url = self.base_url.clone();
@@ -93,6 +96,7 @@ impl HttpClient {
         self.client.request(Method::HEAD, url.as_str())
     }
     
+    #[allow(dead_code)]
     pub fn post(&self, url: &str) -> RequestBuilder {
         let url = self.resolve_url(url);
         self.client.request(Method::POST, url.as_str())
@@ -153,6 +157,7 @@ impl HttpClient {
         })
     }
     
+    #[allow(dead_code)]
     pub fn client(&self) -> &Client {
         &self.client
     }

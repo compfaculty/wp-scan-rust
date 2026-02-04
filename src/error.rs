@@ -27,6 +27,7 @@ pub enum WpscanError {
     WordPressHosted,
     
     #[error("Target not available: {0}")]
+    #[allow(dead_code)]
     TargetNotAvailable(String),
     
     #[error("IO error: {0}")]
@@ -42,6 +43,7 @@ pub enum WpscanError {
     Config(String),
     
     #[error("Finder error: {0}")]
+    #[allow(dead_code)]
     Finder(String),
 }
 

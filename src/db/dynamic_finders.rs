@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use crate::db::db_directory;
 use crate::error::{Result, WpscanError};
 use serde::{Deserialize, Serialize};

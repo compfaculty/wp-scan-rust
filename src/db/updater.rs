@@ -31,6 +31,7 @@ impl DbUpdater {
         })
     }
     
+    #[allow(dead_code)]
     pub fn db_directory(&self) -> &PathBuf {
         &self.db_dir
     }

@@ -21,6 +21,7 @@ impl Theme {
         }
     }
     
+    #[allow(dead_code)]
     pub fn is_vulnerable(&self) -> bool {
         !self.vulnerabilities.is_empty()
     }

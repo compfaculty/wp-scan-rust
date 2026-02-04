@@ -1,9 +1,9 @@
-use wp_scan_rust::Target;
-use wp_scan_rust::finders::wp_version;
+use wp_scan_rust::{config::Config, finders::wp_version, Target};
 
 #[tokio::test]
 async fn test_wp_version_finder_structure() {
-    let target = Target::new("https://example.com".to_string()).unwrap();
+    let config = Config::default();
+    let target = Target::new("https://example.com".to_string(), &config).unwrap();
     // Just test that the function exists and can be called
     let result = wp_version::detect_wp_version(
         &target,

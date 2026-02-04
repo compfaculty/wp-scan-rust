@@ -37,10 +37,12 @@ impl ThemeMetadata {
         &self.popular
     }
     
+    #[allow(dead_code)]
     pub fn vulnerable_slugs(&self) -> &[String] {
         &self.vulnerable
     }
     
+    #[allow(dead_code)]
     pub fn all_slugs(&self) -> &[String] {
         &self.all
     }

@@ -1,4 +1,5 @@
 #[derive(Debug, Clone)]
+#[allow(dead_code)]
 pub struct Response {
     pub status: u16,
     pub headers: reqwest::header::HeaderMap,
@@ -16,10 +17,12 @@ impl Response {
         (300..400).contains(&self.status)
     }
     
+    #[allow(dead_code)]
     pub fn is_client_error(&self) -> bool {
         (400..500).contains(&self.status)
     }
     
+    #[allow(dead_code)]
     pub fn is_server_error(&self) -> bool {
         (500..600).contains(&self.status)
     }
@@ -28,6 +31,7 @@ impl Response {
         self.headers.get(name)
     }
     
+    #[allow(dead_code)]
     pub fn content_type(&self) -> Option<&str> {
         self.headers
             .get("content-type")
