@@ -1,4 +1,4 @@
-use wp_scan_rust::scanner::Target;
+use wp_scan_rust::Target;
 
 #[tokio::test]
 async fn test_target_creation() {

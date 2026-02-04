@@ -1,4 +1,4 @@
-use wp_scan_rust::scanner::Target;
+use wp_scan_rust::Target;
 use wp_scan_rust::finders::wp_version;
 
 #[tokio::test]
