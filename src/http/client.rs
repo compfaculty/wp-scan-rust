@@ -51,17 +51,17 @@ impl HttpClient {
     
     pub fn get(&self, url: &str) -> RequestBuilder {
         let url = self.resolve_url(url);
-        self.client.request(Method::GET, url)
+        self.client.request(Method::GET, url.as_str())
     }
     
     pub fn head(&self, url: &str) -> RequestBuilder {
         let url = self.resolve_url(url);
-        self.client.request(Method::HEAD, url)
+        self.client.request(Method::HEAD, url.as_str())
     }
     
     pub fn post(&self, url: &str) -> RequestBuilder {
         let url = self.resolve_url(url);
-        self.client.request(Method::POST, url)
+        self.client.request(Method::POST, url.as_str())
     }
     
     fn resolve_url(&self, url: &str) -> Url {

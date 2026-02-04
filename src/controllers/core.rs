@@ -1,6 +1,7 @@
 use crate::db::updater::DbUpdater;
 use crate::error::Result;
 
+#[allow(dead_code)]
 pub async fn check_database() -> Result<bool> {
     let updater = DbUpdater::new()?;
     

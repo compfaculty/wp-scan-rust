@@ -8,7 +8,7 @@ async fn test_http_client_creation() {
 
 #[tokio::test]
 async fn test_http_client_default() {
-    let client = HttpClient::default();
+    let _client = HttpClient::default();
     // Should not panic
     assert!(true);
 }

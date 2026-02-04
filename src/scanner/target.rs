@@ -40,7 +40,7 @@ impl Target {
         
         for indicator in indicators {
             let check_url = self.url(indicator);
-            let response = self.http_client.fetch_head(&check_url.to_string()).await?;
+            let response = self.http_client.fetch_head(check_url.as_str()).await?;
             
             if response.is_success() || response.status == 403 {
                 self.is_wordpress = Some(true);
@@ -49,7 +49,7 @@ impl Target {
         }
         
         // Check homepage for WordPress meta tags
-        let homepage = self.http_client.fetch(&self.url.to_string()).await?;
+        let homepage = self.http_client.fetch(self.url.as_str()).await?;
         if homepage.body.contains("wp-content") || 
            homepage.body.contains("wp-includes") ||
            homepage.body.contains("WordPress") {

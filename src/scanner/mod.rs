@@ -1,5 +1,5 @@
 pub mod target;
+#[allow(clippy::module_inception)]
 pub mod scanner;
 
-pub use target::Target;
 pub use scanner::Scanner;
