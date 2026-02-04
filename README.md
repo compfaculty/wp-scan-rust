@@ -105,20 +105,36 @@ The application is structured as follows:
 ### Building
 
 ```bash
-cargo build
+make build
+# or
+cargo build --release
 ```
 
 ### Testing
 
 ```bash
+make test
+# or
 cargo test
 ```
 
 ### Running
 
 ```bash
+make run URL=https://example.com
+# or
 cargo run -- --url https://example.com
 ```
+
+### Code Quality
+
+```bash
+make fmt      # Format code
+make clippy   # Run linter
+make check    # Check without building
+```
+
+See `make help` for all available targets.
 
 ## License
 
